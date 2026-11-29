@@ -1,8 +1,5 @@
 # Rendered output — regenerate with: python3 generate.py
-output/
-
-# Local company example — never publish
-examples/zartis/
+/output/
 
 # OS / editor noise
 .DS_Store

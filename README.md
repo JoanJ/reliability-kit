@@ -25,7 +25,7 @@ Requires Python 3.8+. Nothing else.
 ## Commands — the kit runs, it doesn't just describe
 
 | Command | What it does |
-|---|---|
+| --- | --- |
 | `python3 generate.py --check` | Render every template with your `kit.yaml` |
 | `python3 incident.py --severity sev-2 --service checkout --summary "5xx spike"` | **Declare an incident**: creates the pre-filled postmortem (title, date/hour, participants, timeline), the Slack banner and the channel name — posts to Slack automatically if `SLACK_BOT_TOKEN`/`SLACK_WEBHOOK_URL` is set, and adds the bridge from `meeting_room` |
 | `python3 20-alerting/alert_audit.py` | Score every alert: keep / downgrade / kill + pages-per-week summary (`--write` saves decisions) |
@@ -39,7 +39,7 @@ logic is non-trivial (`incident.py --selftest`).
 ## What's inside
 
 | Folder | Contents |
-|---|---|
+| --- | --- |
 | `00-program/` | The 90-day rollout plan — phases, owners, metrics to report |
 | `10-slos/` | SLI/SLO worksheet, error-budget policy, review agenda |
 | `20-alerting/` | Alert audit spreadsheet (with scoring), on-call policy |
@@ -47,7 +47,9 @@ logic is non-trivial (`incident.py --selftest`).
 | `35-fireline/` | **Fireline / Intelligent Swarming** — one front door for incident intake |
 | `40-agents/` | **AI layer**: prompts, agent definitions, guardrails, evals |
 | `50-metrics/` | DORA / RED / USE queries and dashboard definitions |
-| `examples/` | A fully filled-in example config (`Acme Corp`) |
+| `examples/example/` | Canonical generic example (`Acme Corp`) — start here, copy and adapt |
+
+See [`examples/example/README.md`](examples/example/README.md) for a ready-to-run demo.
 
 ## How adaptation works
 
@@ -97,9 +99,3 @@ fix a wrong assumption, or cover a new stack are the most welcome.
 ## License
 
 [MIT](LICENSE) — use it commercially, no attribution required (a star is nicer).
-
-## Sponsors
-
-Sponsoring funds maintenance and early access to new modules. Companies that
-would rather pay someone to roll this out: that's what the author does —
-see "Implemented by" in the docs.
