@@ -1,5 +1,5 @@
 # Reliability Kit — answer these once, then run:
-#   python3 generate.py
+#   python3 -m reliability_kit.generate
 # Everything in 00/ 10/ 20/ 30/ 40/ 50/ renders with YOUR values.
 
 company: Acme Corp

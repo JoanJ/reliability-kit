@@ -1,4 +1,4 @@
-# Rendered output — regenerate with: python3 generate.py
+# Rendered output — regenerate with: python3 -m reliability_kit.generate
 /output/
 
 # OS / editor noise

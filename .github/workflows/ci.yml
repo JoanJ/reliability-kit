@@ -15,16 +15,16 @@ jobs:
           python-version: "3.x"
 
       - name: Validate root config renders cleanly
-        run: python3 generate.py --check
+        run: python3 -m reliability_kit.generate --check
 
       - name: Run selftests
         run: |
-          python3 incident.py --severity sev-2 --service checkout --summary "5xx spike" --selftest
+          python3 -m reliability_kit.incident --severity sev-2 --service checkout --summary "5xx spike" --selftest
 
       - name: Run unit tests
         run: python3 -m unittest discover -s tests -v
 
       - name: Check example output is up to date
         run: |
-          python3 generate.py --config examples/example/kit.yaml --out /tmp/example-output --check
+          python3 -m reliability_kit.generate --config examples/example/kit.yaml --out /tmp/example-output --check
           diff -rq -x .DS_Store examples/example/output /tmp/example-output
