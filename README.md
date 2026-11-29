@@ -98,6 +98,7 @@ GitHub Actions (`.github/workflows/ci.yml`) runs on push/PR:
 ```sh
 python3 generate.py --check
 python3 incident.py --severity sev-2 --service checkout --summary "5xx spike" --selftest
+python3 -m unittest discover -s tests -v
 python3 generate.py --config examples/example/kit.yaml --out /tmp/example-output --check
 diff -rq -x .DS_Store examples/example/output /tmp/example-output
 ```

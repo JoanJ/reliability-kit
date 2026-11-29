@@ -19,9 +19,11 @@ import os
 import pathlib
 import re
 import sys
+import urllib.error
 import urllib.request
 
-from generate import parse_simple_yaml, render
+from common import config
+from generate import render
 
 ROOT = pathlib.Path(__file__).resolve().parent
 TEMPLATE = ROOT / "30-incidents" / "postmortem-template.md"
@@ -48,7 +50,8 @@ def slack_webhook(url: str, text: str) -> None:
         url, data=json.dumps({"text": text}).encode(),
         headers={"Content-Type": "application/json"},
     )
-    urllib.request.urlopen(req, timeout=15).read()
+    with urllib.request.urlopen(req, timeout=15) as r:
+        r.read()
 
 
 def build_postmortem(cfg: dict, sev: str, service: str, summary: str,
@@ -111,7 +114,7 @@ def main() -> int:
     ap.add_argument("--selftest", action="store_true")
     args = ap.parse_args()
 
-    cfg = parse_simple_yaml((ROOT / "kit.yaml").read_text(encoding="utf-8"))
+    cfg = config()
     now = datetime.datetime.now().astimezone()
 
     channel = f"inc-{now.strftime('%Y%m%d-%H%M')}-{slugify(args.service)}"
@@ -165,7 +168,7 @@ def main() -> int:
             else:
                 print("slack: no SLACK_BOT_TOKEN / SLACK_WEBHOOK_URL — "
                       "copy banner.txt manually")
-        except Exception as e:  # network/credential failure must not lose the incident
+        except (urllib.error.URLError, TimeoutError, OSError, ValueError) as e:  # network failure must not lose incident
             print(f"slack: failed ({e}) — copy banner.txt manually", file=sys.stderr)
 
     print(f"\nchannel : #{channel}")
