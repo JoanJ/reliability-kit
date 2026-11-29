@@ -10,9 +10,12 @@ Scoring (see 50-metrics/rules.md: every alert needs owner, runbook, action):
     otherwise                             -> keep
 """
 import argparse
-import csv
 import pathlib
 import sys
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+from common import read_csv, write_csv  # noqa: E402
 
 CSV_PATH = pathlib.Path(__file__).with_name("alert-audit.csv")
 
@@ -39,11 +42,10 @@ def main() -> int:
     args = ap.parse_args()
 
     path = pathlib.Path(args.csv)
+    rows = read_csv(path)
     if not path.is_file():
         print(f"not found: {path}", file=sys.stderr)
         return 2
-    with path.open(newline="", encoding="utf-8-sig") as f:
-        rows = list(csv.DictReader(f))
     if not rows:
         print("empty audit — fill it from a 90-day export of your paging tool")
         return 0
@@ -72,10 +74,7 @@ def main() -> int:
           f"with runbook: {pct(lambda r: (r.get('has_runbook') or '').lower() == 'yes'):.0f}%")
 
     if args.write:
-        with path.open("w", newline="", encoding="utf-8") as f:
-            w = csv.DictWriter(f, fieldnames=list(rows[0].keys()))
-            w.writeheader()
-            w.writerows(rows)
+        write_csv(path, rows)
         print(f"decisions written to {path}")
     else:
         print("(run with --write to save the decisions)")
