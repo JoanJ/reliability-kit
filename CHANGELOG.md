@@ -1,9 +1,11 @@
 # Changelog
 
-## Unreleased
+## [0.2.0] - 2026-11-29
 
-- Refactored layout: code in `reliability_kit/` package; numbered content folders renamed to `program/`, `slos/`, `alerting/`, `incidents/`, `fireline/`, `agents/`, `metrics/`.
-- Commands use `python -m reliability_kit.<module>`.
+- Refactored layout: runnable code moved to `reliability_kit/` package.
+- Renamed numbered content folders to `program/`, `slos/`, `alerting/`, `incidents/`, `fireline/`, `agents/`, `metrics/`.
+- Commands now use `python -m reliability_kit.<module>`; root `generate.py`, `incident.py`, `common.py` kept as compatibility shims.
+- Updated README, CI, tests, and regenerated example output.
 
 ## [0.1.0] - 2026-11-29
 
