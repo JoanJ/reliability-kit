@@ -10,7 +10,7 @@ Thanks — PRs are how this kit stays true instead of theoretical.
   examples, not as dependencies
 - **Fixes to wrong assumptions**: if a template doesn't fit your org size or
   culture, say so and propose the variant
-- **Prompt and eval improvements** for `40-agents/` — include a failure case
+- **Prompt and eval improvements** for `agents/` — include a failure case
   if you have one
 
 ## Less welcome
@@ -22,10 +22,10 @@ Thanks — PRs are how this kit stays true instead of theoretical.
 
 ## Rules for changes
 
-1. `python3 generate.py --check` must pass
+1. `python3 -m reliability_kit.generate --check` must pass
 2. Don't invent `{{placeholder-name}}` tokens that aren't in `kit.yaml`
 3. Every template must stay readable in one sitting
-4. Guardrail references (`40-agents/guardrails.md`) must stay correct —
+4. Guardrail references (`agents/guardrails.md`) must stay correct —
    the AI policy is the product
 5. Anonymize ruthlessly: no real company names, incidents, or people
 

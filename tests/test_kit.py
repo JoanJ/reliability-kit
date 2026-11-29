@@ -21,7 +21,7 @@ def load_module(name, path):
     return mod
 
 
-audit_mod = load_module("alert_audit", ROOT / "20-alerting" / "alert_audit.py")
+audit_mod = load_module("alert_audit", ROOT / "reliability_kit" / "alert_audit.py")
 
 
 def run(*args, cwd=ROOT, check=True):
@@ -45,13 +45,13 @@ class TestGenerate(unittest.TestCase):
         self.assertEqual(missing, {"nope"})
 
     def test_generate_check(self):
-        p = run("generate.py", "--check")
+        p = run("-m", "reliability_kit.generate", "--check")
         self.assertIn("check OK", p.stdout)
 
 
 class TestSloCalc(unittest.TestCase):
     def test_basic(self):
-        p = run("10-slos/slo_calc.py", "--slo", "99.9", "--total", "1000000", "--failed", "42")
+        p = run("-m", "reliability_kit.slo_calc", "--slo", "99.9", "--total", "1000000", "--failed", "42")
         self.assertIn("99.9958%", p.stdout)
         self.assertIn("verdict", p.stdout)
 
@@ -64,13 +64,13 @@ class TestAlertAudit(unittest.TestCase):
         self.assertEqual(score({"actionable_pct": "90", "has_runbook": "yes", "owner": "sre"})[0], "keep")
 
     def test_cli(self):
-        p = run("20-alerting/alert_audit.py")
+        p = run("-m", "reliability_kit.alert_audit")
         self.assertIn("alerts:", p.stdout)
 
 
 class TestIncident(unittest.TestCase):
     def test_selftest(self):
-        p = run("incident.py", "--severity", "sev-2", "--service", "checkout", "--summary", "5xx spike", "--selftest")
+        p = run("-m", "reliability_kit.incident", "--severity", "sev-2", "--service", "checkout", "--summary", "5xx spike", "--selftest")
         self.assertIn("selftest: OK", p.stdout)
 
 
@@ -78,20 +78,20 @@ class TestReport(unittest.TestCase):
     def test_bad_due_date_does_not_crash(self):
         with tempfile.TemporaryDirectory() as td:
             root = pathlib.Path(td)
-            (root / "30-incidents").mkdir(parents=True)
-            (root / "20-alerting").mkdir(parents=True)
+            (root / "incidents").mkdir(parents=True)
+            (root / "alerting").mkdir(parents=True)
             (root / "kit.yaml").write_text("team_size: 5\n", encoding="utf-8")
-            with (root / "30-incidents" / "action-tracker.csv").open("w", newline="", encoding="utf-8") as f:
+            with (root / "incidents" / "action-tracker.csv").open("w", newline="", encoding="utf-8") as f:
                 w = csv.DictWriter(f, fieldnames=["action", "owner", "due_date", "status"])
                 w.writeheader()
                 w.writerow({"action": "fix", "owner": "a", "due_date": "not-a-date", "status": "open"})
                 w.writerow({"action": "fix2", "owner": "b", "due_date": "2000-01-01", "status": "open"})
-            with (root / "20-alerting" / "alert-audit.csv").open("w", newline="", encoding="utf-8") as f:
+            with (root / "alerting" / "alert-audit.csv").open("w", newline="", encoding="utf-8") as f:
                 w = csv.DictWriter(f, fieldnames=["name", "pages_per_week", "actionable_pct", "has_runbook", "owner"])
                 w.writeheader()
                 w.writerow({"name": "a", "pages_per_week": "1", "actionable_pct": "90", "has_runbook": "yes", "owner": "sre"})
 
-            mod = load_module("report", ROOT / "50-metrics" / "report.py")
+            mod = load_module("report", ROOT / "reliability_kit" / "report.py")
             mod.ROOT = root
             buf, err = io.StringIO(), io.StringIO()
             old_argv = sys.argv
@@ -110,18 +110,19 @@ class TestFireline(unittest.TestCase):
     def test_init_and_run(self):
         with tempfile.TemporaryDirectory() as td:
             root = pathlib.Path(td)
-            (root / "35-fireline").mkdir(parents=True)
+            (root / "fireline").mkdir(parents=True)
+            (root / "reliability_kit").mkdir(parents=True)
             (root / "kit.yaml").write_text("teams:\n  - SRE\n  - QA\n", encoding="utf-8")
             # copy script + common deps into temp layout
-            for name in ["common.py", "generate.py"]:
-                (root / name).write_text((ROOT / name).read_text(encoding="utf-8"), encoding="utf-8")
-            (root / "35-fireline" / "fireline.py").write_text((ROOT / "35-fireline" / "fireline.py").read_text(encoding="utf-8"), encoding="utf-8")
-            p = subprocess.run([sys.executable, "35-fireline/fireline.py", "--init"], cwd=root, text=True, capture_output=True)
+            for name in ["common.py", "generate.py", "fireline.py", "__init__.py"]:
+                src = ROOT / "reliability_kit" / name
+                (root / "reliability_kit" / name).write_text(src.read_text(encoding="utf-8"), encoding="utf-8")
+            p = subprocess.run([sys.executable, "-m", "reliability_kit.fireline", "--init"], cwd=root, text=True, capture_output=True)
             self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
-            roster = root / "35-fireline" / "roster.csv"
+            roster = root / "fireline" / "roster.csv"
             self.assertTrue(roster.exists())
             roster.write_text("team,person\nSRE,Alice\nQA,Bob\n", encoding="utf-8")
-            p = subprocess.run([sys.executable, "35-fireline/fireline.py", "--week", "1"], cwd=root, text=True, capture_output=True)
+            p = subprocess.run([sys.executable, "-m", "reliability_kit.fireline", "--week", "1"], cwd=root, text=True, capture_output=True)
             self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
             self.assertIn("FIRELINE — week 1", p.stdout)
             self.assertIn("Alice", p.stdout)
@@ -135,7 +136,7 @@ class TestAlertAuditWrite(unittest.TestCase):
                 w = csv.DictWriter(f, fieldnames=["name", "pages_per_week", "actionable_pct", "has_runbook", "owner", "decision"])
                 w.writeheader()
                 w.writerow({"name": "noisy", "pages_per_week": "5", "actionable_pct": "10", "has_runbook": "no", "owner": "sre", "decision": ""})
-            p = run("20-alerting/alert_audit.py", "--csv", str(csv_path), "--write")
+            p = run("-m", "reliability_kit.alert_audit", "--csv", str(csv_path), "--write")
             self.assertIn("kill", p.stdout)
             with csv_path.open(encoding="utf-8") as f:
                 rows = list(csv.DictReader(f))
