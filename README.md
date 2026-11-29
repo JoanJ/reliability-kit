@@ -91,6 +91,23 @@ definitions, so the policy follows your company's risk tolerance.
 - Works with your stack, not instead of it
 - Every file is a starting point: fork it, break it, send it back
 
+## CI
+
+GitHub Actions (`.github/workflows/ci.yml`) runs on push/PR:
+
+```sh
+python3 generate.py --check
+python3 incident.py --severity sev-2 --service checkout --summary "5xx spike" --selftest
+python3 generate.py --config examples/example/kit.yaml --out /tmp/example-output --check
+diff -rq -x .DS_Store examples/example/output /tmp/example-output
+```
+
+If you change templates or the example config, regenerate the committed example output:
+
+```sh
+python3 generate.py --config examples/example/kit.yaml --out examples/example/output --check
+```
+
 ## Contributing
 
 See [CONTRIBUTING.md](CONTRIBUTING.md). PRs that add a real-world example,
