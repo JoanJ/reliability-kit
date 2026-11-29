@@ -106,5 +106,41 @@ class TestReport(unittest.TestCase):
             self.assertIn("invalid due_date", err.getvalue())
 
 
+class TestFireline(unittest.TestCase):
+    def test_init_and_run(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = pathlib.Path(td)
+            (root / "35-fireline").mkdir(parents=True)
+            (root / "kit.yaml").write_text("teams:\n  - SRE\n  - QA\n", encoding="utf-8")
+            # copy script + common deps into temp layout
+            for name in ["common.py", "generate.py"]:
+                (root / name).write_text((ROOT / name).read_text(encoding="utf-8"), encoding="utf-8")
+            (root / "35-fireline" / "fireline.py").write_text((ROOT / "35-fireline" / "fireline.py").read_text(encoding="utf-8"), encoding="utf-8")
+            p = subprocess.run([sys.executable, "35-fireline/fireline.py", "--init"], cwd=root, text=True, capture_output=True)
+            self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+            roster = root / "35-fireline" / "roster.csv"
+            self.assertTrue(roster.exists())
+            roster.write_text("team,person\nSRE,Alice\nQA,Bob\n", encoding="utf-8")
+            p = subprocess.run([sys.executable, "35-fireline/fireline.py", "--week", "1"], cwd=root, text=True, capture_output=True)
+            self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+            self.assertIn("FIRELINE — week 1", p.stdout)
+            self.assertIn("Alice", p.stdout)
+
+
+class TestAlertAuditWrite(unittest.TestCase):
+    def test_write_decisions(self):
+        with tempfile.TemporaryDirectory() as td:
+            csv_path = pathlib.Path(td) / "audit.csv"
+            with csv_path.open("w", newline="", encoding="utf-8") as f:
+                w = csv.DictWriter(f, fieldnames=["name", "pages_per_week", "actionable_pct", "has_runbook", "owner", "decision"])
+                w.writeheader()
+                w.writerow({"name": "noisy", "pages_per_week": "5", "actionable_pct": "10", "has_runbook": "no", "owner": "sre", "decision": ""})
+            p = run("20-alerting/alert_audit.py", "--csv", str(csv_path), "--write")
+            self.assertIn("kill", p.stdout)
+            with csv_path.open(encoding="utf-8") as f:
+                rows = list(csv.DictReader(f))
+            self.assertEqual(rows[0]["decision"], "kill")
+
+
 if __name__ == "__main__":
     unittest.main()
