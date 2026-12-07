@@ -3,7 +3,6 @@
 **Your SRE program in a weekend: SLOs, on-call, incidents and AI triage, all from one YAML file.**
 
 [![PyPI](https://img.shields.io/pypi/v/reliability-kit)](https://pypi.org/project/reliability-kit/)
-[![Downloads](https://img.shields.io/pypi/dm/reliability-kit)](https://pypistats.org/packages/reliability-kit)
 [![CI](https://github.com/JoanJ/reliability-kit/actions/workflows/ci.yml/badge.svg)](https://github.com/JoanJ/reliability-kit/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/JoanJ/reliability-kit/blob/main/LICENSE)
 ![Python 3.9+](https://img.shields.io/badge/python-3.9%2B-blue)
