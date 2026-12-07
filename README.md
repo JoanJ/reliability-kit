@@ -126,7 +126,7 @@ pip install -e .
 python3 -m unittest discover -s tests -v
 ```
 
-CI (`.github/workflows/ci.yml`) runs the tests on Python 3.9 and the latest
+CI (`.github/workflows/ci.yml`) runs the tests on the latest
 Python, checks the committed example output, then builds the package and runs
 `rk init` → `rk generate` from the installed wheel. Re-run it any time from
 the Actions tab ("Run workflow").
@@ -140,7 +140,7 @@ python3 -m reliability_kit.generate --config examples/example/kit.yaml --out exa
 ### Releasing to PyPI
 
 1. Bump `version` in `pyproject.toml` and add the CHANGELOG entry, through a PR.
-2. After merging, tag `main`: `git tag v0.3.0 && git push origin v0.3.0`.
+2. After merging, tag `main`: `git tag v0.3.1 && git push origin v0.3.1`.
 3. `.github/workflows/release.yml` tests, builds and publishes to PyPI with
    trusted publishing (no API token in the repo).
 

@@ -2,7 +2,14 @@
 
 ## [Unreleased]
 
-## [0.3.0] - unreleased
+## [0.3.1] - unreleased
+
+First release on PyPI. 0.3.0 was tagged but never published (CI on that commit was failing).
+
+- CI tests on the latest Python only, as before 0.3: the 3.9 job failed because GitHub's Ubuntu 26.04 runners don't offer 3.9. The code still supports Python 3.9+.
+- CI and release workflows use current action versions (checkout v7, setup-python v7, upload-artifact v7, download-artifact v8).
+
+## [0.3.0] - not published
 
 - Installable from PyPI: `pipx install reliability-kit`.
 - New `rk init [dir]` creates a kit directory (kit.yaml + every template); never overwrites.
@@ -16,7 +23,7 @@
 - Removed root compatibility shims (`common.py`, `generate.py`, `incident.py`); use `python3 -m reliability_kit.<module>` or `rk`.
 - Fixed `.gitignore` ignoring the tracked `incidents/` templates; only declared incidents (`incidents/INC-*/`) are ignored now.
 - README: real clone URL, badges, sample output.
-- Python 3.9+ required (3.8 never worked); CI tests 3.9 and latest.
+- Python 3.9+ required (3.8 never worked).
 - `generate --out` refuses to delete a folder holding anything it didn't write.
 - `incident`: no overwrite when the same service is declared twice in one minute; banner names the IC from `--ic`.
 - `fireline --week N` shows that week's dates; invalid weeks rejected.
