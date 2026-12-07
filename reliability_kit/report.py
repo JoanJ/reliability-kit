@@ -5,7 +5,7 @@ import datetime
 import pathlib
 import sys
 
-from reliability_kit.common import ROOT, cfg, read_csv
+from reliability_kit.common import cfg, kit_dir, read_csv
 
 
 def main() -> int:
@@ -19,8 +19,9 @@ def main() -> int:
     if size <= 0:
         size = 10
 
-    actions = read_csv(ROOT / "incidents/action-tracker.csv")
-    alerts = read_csv(ROOT / "alerting/alert-audit.csv")
+    root = kit_dir()
+    actions = read_csv(root / "incidents/action-tracker.csv")
+    alerts = read_csv(root / "alerting/alert-audit.csv")
     closed = [a for a in actions if (a.get("status") or "").lower() in ("done", "closed", "verified")]
     overdue = []
     for a in actions:
@@ -50,7 +51,7 @@ def main() -> int:
     print(f"""RELIABILITY REPORT — {month}
 Pages/SRE/week:      {alert_line}
 Alerts actionable:   {f'{actionable:.0f}%' if alerts else 'NEEDS SOURCE'}  (target 100%)
-SLO coverage:        NEEDS SOURCE — from {ROOT.name}/slos worksheet
+SLO coverage:        NEEDS SOURCE — from the slos/ worksheet
 MTTR sev-1/2:        NEEDS SOURCE — from incident timelines
 Postmortem actions:  {closure} closed   |   overdue: {len(overdue)}  (target 80% closed ≤30d)
 Burn:                NEEDS SOURCE — from the SLO dashboard

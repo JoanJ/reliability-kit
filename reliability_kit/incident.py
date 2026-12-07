@@ -5,7 +5,7 @@
     python3 -m reliability_kit.incident --severity sev-1 --service login --summary "login down" \
         --ic NAME --participants "NAME, NAME2"
 
-Creates:  incidents/INC-<date>-<time>-<slug>/postmortem.md   (pre-filled basics)
+Creates:  incidents/INC-<date>-<time>-<slug>/postmortem.md in the kit directory
 Prints:   the Slack banner + the channel name to open
 Posts:    to Slack if SLACK_WEBHOOK_URL or SLACK_BOT_TOKEN is set
 
@@ -22,10 +22,8 @@ import sys
 import urllib.error
 import urllib.request
 
-from reliability_kit.common import ROOT, config
+from reliability_kit.common import config, kit_dir, kit_file, require_config
 from reliability_kit.generate import render
-
-TEMPLATE = ROOT / "incidents" / "postmortem-template.md"
 
 
 def slugify(text: str) -> str:
@@ -56,7 +54,7 @@ def slack_webhook(url: str, text: str) -> None:
 def build_postmortem(cfg: dict, sev: str, service: str, summary: str,
                      ic: str, participants: str, now: datetime.datetime) -> str:
     """Fill the canonical template's basics — title, date/hour, participants."""
-    text = render(TEMPLATE.read_text(encoding="utf-8"), cfg, set())
+    text = render(kit_file("incidents/postmortem-template.md").read_text(encoding="utf-8"), cfg, set())
     local = now.strftime("%Y-%m-%d %H:%M")
     utc = now.astimezone(datetime.timezone.utc).strftime("%Y-%m-%d %H:%M")
 
@@ -115,13 +113,14 @@ def main() -> int:
     ap.add_argument("--selftest", action="store_true")
     args = ap.parse_args()
 
-    cfg = config()
+    cfg = config() if args.selftest else require_config()
+    root = kit_dir()
     now = datetime.datetime.now().astimezone()
 
     stamp = f"{now.strftime('%Y%m%d-%H%M')}-{slugify(args.service)}"
     n = 2
     base = stamp
-    while (ROOT / "incidents" / f"INC-{stamp}").exists():  # same service, same minute
+    while (root / "incidents" / f"INC-{stamp}").exists():  # same service, same minute
         stamp = f"{base}-{n}"
         n += 1
     channel = f"inc-{stamp}"
@@ -148,7 +147,7 @@ def main() -> int:
         print("selftest:", "OK" if not bad else f"FAILED: {bad}")
         return 0 if not bad else 1
 
-    out_dir = ROOT / "incidents" / slug
+    out_dir = root / "incidents" / slug
     out_dir.mkdir(parents=True, exist_ok=True)
     (out_dir / "postmortem.md").write_text(pm, encoding="utf-8")
     (out_dir / "banner.txt").write_text(banner, encoding="utf-8")
@@ -183,7 +182,7 @@ def main() -> int:
         print(f"bridge  : {meet}")
     else:
         print("bridge  : set MEETING_URL or `meeting_room` in kit.yaml")
-    print(f"postmortem: {pm_path.relative_to(ROOT)}")
+    print(f"postmortem: {pm_path.relative_to(root)}")
     print("\n" + banner)
     return 0
 

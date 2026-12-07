@@ -22,19 +22,22 @@ Thanks — PRs are how this kit stays true instead of theoretical.
 
 ## Rules for changes
 
-1. `python3 -m reliability_kit.generate --check` must pass
+Templates live in `reliability_kit/templates/` (the starter `kit.yaml` too).
+
+1. `python3 -m unittest discover -s tests` must pass
 2. Don't invent `{{placeholder-name}}` tokens that aren't in `kit.yaml`
 3. Every template must stay readable in one sitting
-4. Guardrail references (`agents/guardrails.md`) must stay correct —
+4. Guardrail references (`reliability_kit/templates/agents/guardrails.md`) must stay correct —
    the AI policy is the product
 5. Anonymize ruthlessly: no real company names, incidents, or people
+6. Changed a template? Regenerate `examples/example/output` (see README → Development)
 
 ## Pull request template
 
 ```markdown
 ## What changed
 ## Why
-## How I validated it (generate.py --check / used it at my company)
+## How I validated it (tests / rk generate --check / used it at my company)
 ## Anonymization confirmed: [ ]
 ```
 

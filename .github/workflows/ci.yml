@@ -2,12 +2,22 @@ name: CI
 
 on:
   push:
+    branches: [main]
   pull_request:
+  workflow_dispatch:      # "Run workflow" button, e.g. to retry after a GitHub outage
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
-  check:
+  test:
     runs-on: ubuntu-latest
     strategy:
+      fail-fast: false
       matrix:
         python-version: ["3.9", "3.x"]
     steps:
@@ -17,23 +27,38 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
 
-      - name: Validate root config renders cleanly
-        run: python3 -m reliability_kit.generate --check
-
-      - name: Run selftests
-        run: |
-          python3 -m reliability_kit.incident --severity sev-2 --service checkout --summary "5xx spike" --selftest
-
       - name: Run unit tests
-        run: python3 -m unittest discover -s tests -v
+        run: python -m unittest discover -s tests -v
 
       - name: Check example output is up to date
         run: |
-          python3 -m reliability_kit.generate --config examples/example/kit.yaml --out /tmp/example-output --check
-          diff -rq -x .DS_Store examples/example/output /tmp/example-output
+          python -m reliability_kit.generate --config examples/example/kit.yaml --out "$RUNNER_TEMP/example-output" --check
+          diff -rq -x .DS_Store examples/example/output "$RUNNER_TEMP/example-output"
 
-      - name: Check rk CLI installs and runs
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+
+      - name: Build sdist and wheel
         run: |
-          pip install -e .
-          rk --help
+          python -m pip install --upgrade build twine
+          python -m build
+          twine check --strict dist/*
+
+      - name: Install the wheel and run the user flow
+        run: |
+          python -m pip install dist/*.whl
+          cd "$RUNNER_TEMP"
+          rk --version
+          rk init kit
+          cd kit
+          rk generate --check
+          rk incident --severity sev-2 --service checkout --summary "5xx spike" --selftest
+          rk alerts
           rk slo --slo 99.9 --total 1000000 --failed 42
+          rk report

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Score the alert audit and suggest keep / downgrade / kill decisions.
 
-    python3 -m reliability_kit.alert_audit              # print scoring + summary
-    python3 -m reliability_kit.alert_audit --write      # also update the decision column
+    rk alerts              # score alerting/alert-audit.csv in the kit directory
+    rk alerts --write      # also update the decision column
 
 Scoring (see metrics/rules.md: every alert needs owner, runbook, action):
     actionable < 30%                      -> kill
@@ -15,9 +15,7 @@ import argparse
 import pathlib
 import sys
 
-from reliability_kit.common import ROOT, read_csv, write_csv
-
-CSV_PATH = ROOT / "alerting" / "alert-audit.csv"
+from reliability_kit.common import kit_dir, read_csv, write_csv
 
 
 def score(row: dict) -> tuple[str, str]:
@@ -37,13 +35,13 @@ def score(row: dict) -> tuple[str, str]:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--csv", default=str(CSV_PATH))
+    ap.add_argument("--csv", default=None, help="default: alerting/alert-audit.csv in the kit directory")
     ap.add_argument("--write", action="store_true", help="update the decision column")
     args = ap.parse_args()
 
-    path = pathlib.Path(args.csv)
+    path = pathlib.Path(args.csv) if args.csv else kit_dir() / "alerting" / "alert-audit.csv"
     if not path.is_file():
-        print(f"not found: {path}", file=sys.stderr)
+        print(f"not found: {path} — run `rk init` or pass --csv", file=sys.stderr)
         return 2
     rows = read_csv(path)
     if args.write and rows and "decision" not in rows[0]:
