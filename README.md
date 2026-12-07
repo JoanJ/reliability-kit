@@ -140,7 +140,7 @@ python3 -m reliability_kit.generate --config examples/example/kit.yaml --out exa
 ### Releasing to PyPI
 
 1. Bump `version` in `pyproject.toml` and add the CHANGELOG entry, through a PR.
-2. After merging, tag `main`: `git tag v0.3.0 && git push origin v0.3.0`.
+2. After merging, tag `main`: `git tag v0.3.1 && git push origin v0.3.1`.
 3. `.github/workflows/release.yml` tests, builds and publishes to PyPI with
    trusted publishing (no API token in the repo).
 

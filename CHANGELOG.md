@@ -2,10 +2,14 @@
 
 ## [Unreleased]
 
+## [0.3.1] - unreleased
+
+First release on PyPI. 0.3.0 was tagged but never published (its tag predates the Python 3.10 fix).
+
 - Python 3.10+ required: GitHub's Ubuntu 26.04 runners no longer offer 3.9 (end of life since October 2025). CI tests 3.10 and latest.
 - CI and release workflows use current action versions (checkout v7, setup-python v7, upload-artifact v7, download-artifact v8).
 
-## [0.3.0] - unreleased
+## [0.3.0] - not published
 
 - Installable from PyPI: `pipx install reliability-kit`.
 - New `rk init [dir]` creates a kit directory (kit.yaml + every template); never overwrites.
