@@ -11,7 +11,7 @@ from contextlib import redirect_stderr, redirect_stdout
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from generate import parse_simple_yaml, render  # noqa: E402
+from reliability_kit.generate import parse_simple_yaml, render  # noqa: E402
 
 
 def load_module(name, path):

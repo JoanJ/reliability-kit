@@ -1,5 +1,13 @@
 # Changelog
 
+## [Unreleased]
+
+- Added `rk` command (`pip install -e .`): `rk generate | incident | alerts | fireline | slo | report`.
+- Added `pyproject.toml`.
+- Removed root compatibility shims (`common.py`, `generate.py`, `incident.py`); use `python3 -m reliability_kit.<module>` or `rk`.
+- Fixed `.gitignore` ignoring the tracked `incidents/` templates; only declared incidents (`incidents/INC-*/`) are ignored now.
+- README: real clone URL, badges, sample output.
+
 ## [0.2.0] - 2026-11-29
 
 - Refactored layout: runnable code moved to `reliability_kit/` package.

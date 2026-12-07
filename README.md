@@ -1,8 +1,24 @@
 # Reliability Kit
 
-**The reliability program for any company — templates, SLOs, alerting, incident process, plus AI agents that do the boring parts. Copy it, adapt it, ship it in a weekend.**
+**Your SRE program in a weekend: SLOs, on-call, incidents and AI triage, all from one YAML file.**
 
+[![CI](https://github.com/JoanJ/reliability-kit/actions/workflows/ci.yml/badge.svg)](https://github.com/JoanJ/reliability-kit/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+![Python 3.8+](https://img.shields.io/badge/python-3.8%2B-blue)
+![Dependencies: none](https://img.shields.io/badge/dependencies-none-brightgreen)
+
+Templates, SLOs, alerting, incident process, plus AI agents that do the boring parts.
 MIT licensed. No signup, no SaaS, no dependencies.
+
+<!-- TODO: add a demo GIF here (e.g. `vhs` recording of `rk incident` and `rk slo`) -->
+
+```console
+$ rk slo --slo 99.9 --total 1000000 --failed 420
+measured SLI : 99.9580%   (target 99.9%)
+failures     : 420 of 1000000 allowed (1000.0)
+budget used  : 42.0%   remaining: 58.0%
+verdict      : OK — ship normally
+```
 
 ## Why this exists
 
@@ -14,13 +30,17 @@ all three at once.
 ## Quickstart
 
 ```bash
-git clone <this-repo> && cd reliability-kit
+git clone https://github.com/JoanJ/reliability-kit.git && cd reliability-kit
 $EDITOR kit.yaml          # 15 questions about your team
 python3 -m reliability_kit.generate --check
 ls output/                # every template, filled with YOUR values
 ```
 
 Requires Python 3.8+. Nothing else.
+
+Optional: `pip install -e .` inside the clone gives you a short `rk` command
+(`rk generate`, `rk incident`, `rk alerts`, `rk fireline`, `rk slo`, `rk report`).
+Every `python3 -m reliability_kit.<module>` command below also works as `rk <command>`.
 
 ## Commands — the kit runs, it doesn't just describe
 
@@ -34,7 +54,7 @@ Requires Python 3.8+. Nothing else.
 | `python3 -m reliability_kit.report` | Monthly reliability report computed from the kit's own CSVs, with overdue actions listed |
 
 All scripts are stdlib-only, fail loudly, and leave a `--selftest` where the
-logic is non-trivial (`incident.py --selftest`).
+logic is non-trivial (`rk incident ... --selftest`).
 
 ## What's inside
 

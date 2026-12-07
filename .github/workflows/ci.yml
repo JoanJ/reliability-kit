@@ -28,3 +28,9 @@ jobs:
         run: |
           python3 -m reliability_kit.generate --config examples/example/kit.yaml --out /tmp/example-output --check
           diff -rq -x .DS_Store examples/example/output /tmp/example-output
+
+      - name: Check rk CLI installs and runs
+        run: |
+          pip install -e .
+          rk --help
+          rk slo --slo 99.9 --total 1000000 --failed 42
