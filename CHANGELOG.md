@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+- Python 3.10+ required: GitHub's Ubuntu 26.04 runners no longer offer 3.9 (end of life since October 2025). CI tests 3.10 and latest.
+- CI and release workflows use current action versions (checkout v7, setup-python v7, upload-artifact v7, download-artifact v8).
+
 ## [0.3.0] - unreleased
 
 - Installable from PyPI: `pipx install reliability-kit`.

@@ -4,7 +4,7 @@
 
 [![CI](https://github.com/JoanJ/reliability-kit/actions/workflows/ci.yml/badge.svg)](https://github.com/JoanJ/reliability-kit/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-![Python 3.9+](https://img.shields.io/badge/python-3.9%2B-blue)
+![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue)
 ![Dependencies: none](https://img.shields.io/badge/dependencies-none-brightgreen)
 
 Templates, SLOs, alerting, incident process, plus AI agents that do the boring parts.
@@ -37,7 +37,7 @@ rk generate --check
 ls output/                     # every template, filled with YOUR values
 ```
 
-Requires Python 3.9+. No other dependencies.
+Requires Python 3.10+. No other dependencies.
 
 Your kit directory (the one `rk init` made) holds `kit.yaml`, your filled-in
 CSVs and declared incidents. Commit it to your own repo. Every `rk` command
@@ -126,7 +126,7 @@ pip install -e .
 python3 -m unittest discover -s tests -v
 ```
 
-CI (`.github/workflows/ci.yml`) runs the tests on Python 3.9 and the latest
+CI (`.github/workflows/ci.yml`) runs the tests on Python 3.10 and the latest
 Python, checks the committed example output, then builds the package and runs
 `rk init` → `rk generate` from the installed wheel. Re-run it any time from
 the Actions tab ("Run workflow").
