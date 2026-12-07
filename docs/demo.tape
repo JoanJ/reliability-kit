@@ -1,5 +1,7 @@
 # Records docs/demo.gif for the README.  Run from the repo root:
-#   brew install vhs && pip install -e . && vhs docs/demo.tape
+#   brew install vhs && vhs docs/demo.tape
+# It installs rk from this checkout into a throwaway venv first, so nothing
+# needs to be installed beforehand.
 Output docs/demo.gif
 
 Set Shell "bash"
@@ -11,8 +13,9 @@ Set TypingSpeed 40ms
 Set Theme "Catppuccin Mocha"
 
 Hide
-Type "export PS1='$ ' && cd $(mktemp -d) && clear"
+Type "export PS1='$ ' REPO=$PWD D=/tmp/rk-demo && rm -rf $D && mkdir -p $D && python3 -m venv $D/venv && $D/venv/bin/pip install -q $REPO && export PATH=$D/venv/bin:$PATH && cd $D && clear"
 Enter
+Sleep 25s
 Show
 
 Type "rk init my-kit && cd my-kit"

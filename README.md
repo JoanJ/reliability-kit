@@ -12,8 +12,7 @@
 Templates, SLOs, alerting, incident process, plus AI agents that do the boring parts.
 MIT licensed. No signup, no SaaS, no dependencies.
 
-<!-- Demo GIF: record with `vhs docs/demo.tape`, commit docs/demo.gif, then add:
-![rk demo](https://raw.githubusercontent.com/JoanJ/reliability-kit/main/docs/demo.gif) -->
+![rk init, rk generate and rk incident in a terminal](https://raw.githubusercontent.com/JoanJ/reliability-kit/main/docs/demo.gif)
 
 Declare an incident in one command — postmortem file, Slack channel and banner, bridge link:
 
