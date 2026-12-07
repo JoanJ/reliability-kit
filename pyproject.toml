@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "reliability-kit"
+version = "0.2.0"
+description = "Reliability program for any company: SLOs, alerting, incident process, Fireline swarming, AI-agent guardrails. Templates + stdlib CLI tools."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.9"
+keywords = ["sre", "slo", "error-budget", "incident-management", "postmortem", "on-call", "reliability"]
+classifiers = [
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Environment :: Console",
+    "Intended Audience :: System Administrators",
+    "Topic :: System :: Monitoring",
+]
+
+[project.urls]
+Homepage = "https://github.com/JoanJ/reliability-kit"
+Issues = "https://github.com/JoanJ/reliability-kit/issues"
+
+[project.scripts]
+rk = "reliability_kit.cli:main"
+
+[tool.setuptools]
+packages = ["reliability_kit"]

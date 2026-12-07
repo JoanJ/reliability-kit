@@ -22,8 +22,8 @@ def main() -> int:
                     help="hours elapsed in the window so far")
     args = ap.parse_args()
 
-    if args.total <= 0 or not 0 < args.slo < 100 or args.failed < 0:
-        print("invalid inputs: need total>0, 0<slo<100, failed>=0", file=sys.stderr)
+    if args.total <= 0 or not 0 < args.slo < 100 or not 0 <= args.failed <= args.total:
+        print("invalid inputs: need total>0, 0<slo<100, 0<=failed<=total", file=sys.stderr)
         return 2
 
     sli = 100 * (args.total - args.failed) / args.total
@@ -39,7 +39,7 @@ def main() -> int:
     if args.elapsed_hours:
         burn = used_pct / (args.elapsed_hours / args.window_hours * 100)
         print(f"burn rate    : {burn:.1f}x  (1.0 = budget exhausted exactly on time)")
-        print("  < 1.0 on track · 1–5x watch · > 6x fast burn → policy kicks in "
+        print("  < 1.0 on track · 1–6x watch · > 6x fast burn → policy kicks in "
               "(slos/error-budget-policy.md)")
 
     # verdict against the policy

@@ -7,12 +7,15 @@ on:
 jobs:
   check:
     runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.9", "3.x"]
     steps:
       - uses: actions/checkout@v4
 
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.x"
+          python-version: ${{ matrix.python-version }}
 
       - name: Validate root config renders cleanly
         run: python3 -m reliability_kit.generate --check
@@ -28,3 +31,9 @@ jobs:
         run: |
           python3 -m reliability_kit.generate --config examples/example/kit.yaml --out /tmp/example-output --check
           diff -rq -x .DS_Store examples/example/output /tmp/example-output
+
+      - name: Check rk CLI installs and runs
+        run: |
+          pip install -e .
+          rk --help
+          rk slo --slo 99.9 --total 1000000 --failed 42

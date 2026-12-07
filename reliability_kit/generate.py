@@ -94,6 +94,20 @@ def render(text: str, cfg: dict, missing: set) -> str:
     return PLACEHOLDER.sub(sub, text)
 
 
+def unsafe_out_dir(out: Path, root: Path):
+    """Why `out` must not be deleted, or None if it only holds rendered output."""
+    out = out.resolve()
+    if not out.is_dir():
+        return "it is not a directory"
+    if out == root or out in root.parents or out == Path.home():
+        return "it is the kit, one of its parents, or your home directory"
+    extra = [p.name for p in out.iterdir()
+             if p.name not in TEMPLATE_DIRS and p.name != ".DS_Store"]
+    if extra:
+        return f"it contains files the generator did not write ({', '.join(sorted(extra)[:5])})"
+    return None
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--config", default="kit.yaml")
@@ -113,6 +127,10 @@ def main() -> int:
 
     out_root = Path(args.out)
     if out_root.exists():
+        problem = unsafe_out_dir(out_root, root)
+        if problem:
+            print(f"refusing to replace --out {args.out}: {problem}", file=sys.stderr)
+            return 2
         shutil.rmtree(out_root)
 
     missing: set = set()
@@ -125,6 +143,8 @@ def main() -> int:
             if f.is_dir():
                 continue
             rel = f.relative_to(root)
+            if any(part.startswith("INC-") for part in rel.parts):
+                continue  # declared incidents (incident.py), not templates
             if f.suffix not in {".md", ".csv", ".txt", ".yaml", ".yml"}:
                 continue  # scripts and binaries are not templates
             dst = out_root / rel

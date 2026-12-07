@@ -5,6 +5,8 @@
     python3 -m reliability_kit.fireline --week 47       # a specific week
     python3 -m reliability_kit.fireline --init          # create roster.csv from kit.yaml
 """
+from __future__ import annotations
+
 import argparse
 import datetime
 import pathlib
@@ -39,8 +41,13 @@ def main() -> int:
         return 1
 
     today = datetime.date.today()
-    week = args.week or today.isocalendar().week
-    monday = today - datetime.timedelta(days=today.weekday())
+    year, this_week, _ = today.isocalendar()
+    week = args.week or this_week
+    try:
+        monday = datetime.date.fromisocalendar(year, week, 1)
+    except ValueError:
+        print(f"invalid ISO week {week} for {year}", file=sys.stderr)
+        return 2
     sunday = monday + datetime.timedelta(days=6)
     by_team: dict[str, list[str]] = {}
     for r in roster:

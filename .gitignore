@@ -6,4 +6,10 @@
 .vscode/
 .idea/
 __pycache__/
-incidents/
+# Declared incidents (templates in incidents/ stay tracked)
+incidents/INC-*/
+
+# Packaging
+*.egg-info/
+build/
+dist/

@@ -80,7 +80,8 @@ def build_postmortem(cfg: dict, sev: str, service: str, summary: str,
 
 
 def build_banner(cfg: dict, sev: str, service: str, summary: str,
-                 channel: str, meet: str, pm_path: str, now: datetime.datetime) -> str:
+                 channel: str, meet: str, pm_path: str, now: datetime.datetime,
+                 ic: str = "") -> str:
     local = now.strftime("%H:%M")
     lines = [
         f":rotating_light: *INCIDENT DECLARED — {sev.upper()}*",
@@ -94,8 +95,9 @@ def build_banner(cfg: dict, sev: str, service: str, summary: str,
         lines.append(f"*Bridge:* {meet}")
     lines += [
         f"*Postmortem:* `{pm_path}`",
-        f"_Severity per severity-matrix.md · IC to be named in the channel · "
-        f"Comms every 30 min for sev-1/2_",
+        f"_Severity per severity-matrix.md · "
+        f"{'IC: ' + ic if ic else 'IC to be named in the channel'} · "
+        "Comms every 30 min for sev-1/2_",
     ]
     return "\n".join(lines)
 
@@ -116,15 +118,21 @@ def main() -> int:
     cfg = config()
     now = datetime.datetime.now().astimezone()
 
-    channel = f"inc-{now.strftime('%Y%m%d-%H%M')}-{slugify(args.service)}"
-    slug = f"INC-{now.strftime('%Y%m%d-%H%M')}-{slugify(args.service)}"
+    stamp = f"{now.strftime('%Y%m%d-%H%M')}-{slugify(args.service)}"
+    n = 2
+    base = stamp
+    while (ROOT / "incidents" / f"INC-{stamp}").exists():  # same service, same minute
+        stamp = f"{base}-{n}"
+        n += 1
+    channel = f"inc-{stamp}"
+    slug = f"INC-{stamp}"
     rel_path = f"incidents/{slug}/postmortem.md"
 
     pm = build_postmortem(cfg, args.severity, args.service, args.summary,
                           args.ic, args.participants, now)
     meet = os.environ.get("MEETING_URL") or cfg.get("meeting_room", "")
     banner = build_banner(cfg, args.severity, args.service, args.summary,
-                          channel, meet, rel_path, now)
+                          channel, meet, rel_path, now, args.ic)
 
     if args.selftest:
         checks = {
