@@ -57,7 +57,9 @@ python3 -m reliability_kit.generate --config examples/example/kit.yaml --out exa
 ### Demo GIF
 
 `docs/demo.tape` records the README demo with [vhs](https://github.com/charmbracelet/vhs):
-`brew install vhs && vhs docs/demo.tape` writes `docs/demo.gif`.
+`brew install vhs && vhs docs/demo.tape` writes `docs/demo.gif`. It installs
+`rk` from your checkout into a throwaway venv, so re-record after changing
+command output.
 
 ## Releasing to PyPI
 
