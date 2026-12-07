@@ -4,7 +4,7 @@
 
 [![CI](https://github.com/JoanJ/reliability-kit/actions/workflows/ci.yml/badge.svg)](https://github.com/JoanJ/reliability-kit/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-![Python 3.8+](https://img.shields.io/badge/python-3.8%2B-blue)
+![Python 3.9+](https://img.shields.io/badge/python-3.9%2B-blue)
 ![Dependencies: none](https://img.shields.io/badge/dependencies-none-brightgreen)
 
 Templates, SLOs, alerting, incident process, plus AI agents that do the boring parts.
@@ -36,7 +36,7 @@ python3 -m reliability_kit.generate --check
 ls output/                # every template, filled with YOUR values
 ```
 
-Requires Python 3.8+. Nothing else.
+Requires Python 3.9+. Nothing else.
 
 Optional: `pip install -e .` inside the clone gives you a short `rk` command
 (`rk generate`, `rk incident`, `rk alerts`, `rk fireline`, `rk slo`, `rk report`).

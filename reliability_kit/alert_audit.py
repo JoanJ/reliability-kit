@@ -9,11 +9,12 @@ Scoring (see metrics/rules.md: every alert needs owner, runbook, action):
     actionable < 70%  or  no runbook      -> downgrade
     otherwise                             -> keep
 """
+from __future__ import annotations
+
 import argparse
 import pathlib
 import sys
 
-from reliability_kit.common import ROOT
 from reliability_kit.common import ROOT, read_csv, write_csv
 
 CSV_PATH = ROOT / "alerting" / "alert-audit.csv"
@@ -41,10 +42,20 @@ def main() -> int:
     args = ap.parse_args()
 
     path = pathlib.Path(args.csv)
-    rows = read_csv(path)
     if not path.is_file():
         print(f"not found: {path}", file=sys.stderr)
         return 2
+    rows = read_csv(path)
+    if args.write and rows and "decision" not in rows[0]:
+        print(f"{path} has no 'decision' column — add one to use --write", file=sys.stderr)
+        return 2
+    for i, row in enumerate(rows, start=2):
+        for col in ("actionable_pct", "pages_per_week"):
+            try:
+                float(row.get(col) or 0)
+            except ValueError:
+                print(f"{path}:{i}: {col} must be a number, got {row[col]!r}", file=sys.stderr)
+                return 2
     if not rows:
         print("empty audit — fill it from a 90-day export of your paging tool")
         return 0

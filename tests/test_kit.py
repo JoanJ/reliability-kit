@@ -143,5 +143,49 @@ class TestAlertAuditWrite(unittest.TestCase):
             self.assertEqual(rows[0]["decision"], "kill")
 
 
+class TestRegressions(unittest.TestCase):
+    def test_generate_refuses_foreign_out_dir(self):
+        with tempfile.TemporaryDirectory() as td:
+            keep = pathlib.Path(td) / "notes.txt"
+            keep.write_text("mine", encoding="utf-8")
+            p = run("-m", "reliability_kit.generate", "--out", td, check=False)
+            self.assertEqual(p.returncode, 2)
+            self.assertIn("refusing", p.stderr)
+            self.assertTrue(keep.exists())
+
+    def test_generate_replaces_its_own_output(self):
+        with tempfile.TemporaryDirectory() as td:
+            out = pathlib.Path(td) / "out"
+            run("-m", "reliability_kit.generate", "--out", str(out))
+            run("-m", "reliability_kit.generate", "--out", str(out))
+
+    def test_slo_rejects_failed_above_total(self):
+        p = run("-m", "reliability_kit.slo_calc", "--slo", "99.9", "--total", "10", "--failed", "11", check=False)
+        self.assertEqual(p.returncode, 2)
+
+    def test_banner_names_ic(self):
+        import datetime
+        from reliability_kit.incident import build_banner
+        now = datetime.datetime.now().astimezone()
+        self.assertIn("IC: Ana", build_banner({}, "sev-2", "x", "y", "c", "", "p", now, "Ana"))
+        self.assertIn("IC to be named", build_banner({}, "sev-2", "x", "y", "c", "", "p", now))
+
+    def test_alert_audit_write_needs_decision_column(self):
+        with tempfile.TemporaryDirectory() as td:
+            csv_path = pathlib.Path(td) / "audit.csv"
+            csv_path.write_text("name,pages_per_week,actionable_pct,has_runbook,owner\na,1,90,yes,sre\n", encoding="utf-8")
+            p = run("-m", "reliability_kit.alert_audit", "--csv", str(csv_path), "--write", check=False)
+            self.assertEqual(p.returncode, 2)
+            self.assertIn("decision", p.stderr)
+
+    def test_alert_audit_bad_number(self):
+        with tempfile.TemporaryDirectory() as td:
+            csv_path = pathlib.Path(td) / "audit.csv"
+            csv_path.write_text("name,pages_per_week,actionable_pct\na,lots,90\n", encoding="utf-8")
+            p = run("-m", "reliability_kit.alert_audit", "--csv", str(csv_path), check=False)
+            self.assertEqual(p.returncode, 2)
+            self.assertIn(":2: pages_per_week", p.stderr)
+
+
 if __name__ == "__main__":
     unittest.main()
