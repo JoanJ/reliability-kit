@@ -1,5 +1,5 @@
 # Example config — a 40-engineer product company.
-# Same format as the root kit.yaml, different answers.
+# Same format as the starter kit.yaml from `rk init`, different answers.
 
 company: Acme Corp
 team_size: 40

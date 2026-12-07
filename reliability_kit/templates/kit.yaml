@@ -1,6 +1,6 @@
 # Reliability Kit — answer these once, then run:
-#   python3 -m reliability_kit.generate
-# Everything in 00/ 10/ 20/ 30/ 40/ 50/ renders with YOUR values.
+#   rk generate --check
+# Every template renders into output/ with YOUR values.
 
 company: Acme Corp
 team_size: 40

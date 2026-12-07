@@ -1,6 +1,7 @@
 import csv
 import importlib.util
 import io
+import os
 import pathlib
 import subprocess
 import sys
@@ -24,8 +25,17 @@ def load_module(name, path):
 audit_mod = load_module("alert_audit", ROOT / "reliability_kit" / "alert_audit.py")
 
 
-def run(*args, cwd=ROOT, check=True):
-    p = subprocess.run([sys.executable, *args], cwd=cwd, text=True, capture_output=True)
+# Every command runs inside a kit directory made by `rk init`, like a user's.
+_KIT = tempfile.TemporaryDirectory()
+KIT = pathlib.Path(_KIT.name)
+ENV = {**os.environ, "PYTHONPATH": str(ROOT)}
+ENV.pop("RK_KIT_DIR", None)
+subprocess.run([sys.executable, "-m", "reliability_kit.init", str(KIT)], env=ENV, check=True,
+               capture_output=True)
+
+
+def run(*args, cwd=KIT, check=True):
+    p = subprocess.run([sys.executable, *args], cwd=cwd, env=ENV, text=True, capture_output=True)
     if check and p.returncode != 0:
         raise AssertionError(f"cmd failed: {args}\nstdout:\n{p.stdout}\nstderr:\n{p.stderr}")
     return p
@@ -92,15 +102,16 @@ class TestReport(unittest.TestCase):
                 w.writerow({"name": "a", "pages_per_week": "1", "actionable_pct": "90", "has_runbook": "yes", "owner": "sre"})
 
             mod = load_module("report", ROOT / "reliability_kit" / "report.py")
-            mod.ROOT = root
             buf, err = io.StringIO(), io.StringIO()
             old_argv = sys.argv
+            os.environ["RK_KIT_DIR"] = str(root)
             try:
                 sys.argv = ["report.py", "--team-size", "5"]
                 with redirect_stdout(buf), redirect_stderr(err):
                     rc = mod.main()
             finally:
                 sys.argv = old_argv
+                del os.environ["RK_KIT_DIR"]
             self.assertEqual(rc, 0)
             self.assertIn("at 5 people", buf.getvalue())
             self.assertIn("invalid due_date", err.getvalue())
@@ -110,20 +121,12 @@ class TestFireline(unittest.TestCase):
     def test_init_and_run(self):
         with tempfile.TemporaryDirectory() as td:
             root = pathlib.Path(td)
-            (root / "fireline").mkdir(parents=True)
-            (root / "reliability_kit").mkdir(parents=True)
             (root / "kit.yaml").write_text("teams:\n  - SRE\n  - QA\n", encoding="utf-8")
-            # copy script + common deps into temp layout
-            for name in ["common.py", "generate.py", "fireline.py", "__init__.py"]:
-                src = ROOT / "reliability_kit" / name
-                (root / "reliability_kit" / name).write_text(src.read_text(encoding="utf-8"), encoding="utf-8")
-            p = subprocess.run([sys.executable, "-m", "reliability_kit.fireline", "--init"], cwd=root, text=True, capture_output=True)
-            self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+            run("-m", "reliability_kit.fireline", "--init", cwd=root)
             roster = root / "fireline" / "roster.csv"
             self.assertTrue(roster.exists())
             roster.write_text("team,person\nSRE,Alice\nQA,Bob\n", encoding="utf-8")
-            p = subprocess.run([sys.executable, "-m", "reliability_kit.fireline", "--week", "1"], cwd=root, text=True, capture_output=True)
-            self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+            p = run("-m", "reliability_kit.fireline", "--week", "1", cwd=root)
             self.assertIn("FIRELINE — week 1", p.stdout)
             self.assertIn("Alice", p.stdout)
 
@@ -185,6 +188,51 @@ class TestRegressions(unittest.TestCase):
             p = run("-m", "reliability_kit.alert_audit", "--csv", str(csv_path), check=False)
             self.assertEqual(p.returncode, 2)
             self.assertIn(":2: pages_per_week", p.stderr)
+
+
+class TestKitDir(unittest.TestCase):
+    def test_init_never_overwrites(self):
+        with tempfile.TemporaryDirectory() as td:
+            (pathlib.Path(td) / "kit.yaml").write_text("company: Mine\n", encoding="utf-8")
+            p = run("-m", "reliability_kit.init", td)
+            self.assertIn("1 already there", p.stdout)
+            self.assertEqual((pathlib.Path(td) / "kit.yaml").read_text(encoding="utf-8"), "company: Mine\n")
+            self.assertTrue((pathlib.Path(td) / "slos" / "error-budget-policy.md").is_file())
+
+    def test_commands_need_a_kit(self):
+        with tempfile.TemporaryDirectory() as td:
+            p = run("-m", "reliability_kit.generate", cwd=td, check=False)
+            self.assertEqual(p.returncode, 2)
+            self.assertIn("rk init", p.stderr)
+            p = run("-m", "reliability_kit.incident", "--severity", "sev-3", "--service", "x",
+                    "--summary", "y", "--no-slack", cwd=td, check=False)
+            self.assertEqual(p.returncode, 2)
+            self.assertIn("rk init", p.stderr)
+
+    def test_edited_template_overrides_packaged(self):
+        with tempfile.TemporaryDirectory() as td:
+            kit = pathlib.Path(td)
+            (kit / "kit.yaml").write_text("company: Mine\n", encoding="utf-8")
+            (kit / "program").mkdir()
+            (kit / "program" / "90-day-plan.md").write_text("Plan for {{company}}\n", encoding="utf-8")
+            run("-m", "reliability_kit.generate", cwd=kit, check=False)
+            self.assertEqual((kit / "output" / "program" / "90-day-plan.md").read_text(encoding="utf-8"),
+                             "Plan for Mine\n")
+
+    def test_incident_writes_into_kit_dir(self):
+        with tempfile.TemporaryDirectory() as td:
+            run("-m", "reliability_kit.init", td)
+            run("-m", "reliability_kit.incident", "--severity", "sev-3", "--service", "search",
+                "--summary", "slow", "--no-slack", cwd=td)
+            made = list((pathlib.Path(td) / "incidents").glob("INC-*-search/postmortem.md"))
+            self.assertEqual(len(made), 1)
+            self.assertNotIn("{{", made[0].read_text(encoding="utf-8"))
+
+    def test_cli_version_and_init_listed(self):
+        p = run("-m", "reliability_kit.cli", "--help")
+        self.assertIn("init", p.stdout)
+        p = run("-m", "reliability_kit.cli", "--version")
+        self.assertTrue(p.stdout.startswith("rk "))
 
 
 if __name__ == "__main__":

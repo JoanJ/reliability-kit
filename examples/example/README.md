@@ -4,18 +4,14 @@ Generic example config for the Reliability Kit. Use this as the starting point f
 
 ## Run it
 
-From the repo root:
+`output/` here is what `rk generate` renders from this `kit.yaml`. To try it yourself:
 
 ```sh
-python3 -m reliability_kit.generate --config examples/example/kit.yaml --out /tmp/acme --check
-```
-
-Then inspect `/tmp/acme/` or run the tools against the repo config:
-
-```sh
-python3 -m reliability_kit.slo_calc --slo 99.9 --total 1000000 --failed 42
-python3 -m reliability_kit.alert_audit
-python3 -m reliability_kit.incident --severity sev-2 --service checkout --summary "5xx spike" --selftest
+rk init acme && cp examples/example/kit.yaml acme/kit.yaml && cd acme
+rk generate --check
+rk slo --slo 99.9 --total 1000000 --failed 42
+rk alerts
+rk incident --severity sev-2 --service checkout --summary "5xx spike" --selftest
 ```
 
 ## Adapt it

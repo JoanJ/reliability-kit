@@ -2,6 +2,15 @@
 
 ## [Unreleased]
 
+## [0.3.0] - unreleased
+
+- Installable from PyPI: `pipx install reliability-kit`.
+- New `rk init [dir]` creates a kit directory (kit.yaml + every template); never overwrites.
+- Commands work on the kit directory (current directory or `$RK_KIT_DIR`), not the install location.
+- Templates moved to `reliability_kit/templates/` and ship in the package; a file you edit in your kit directory overrides the packaged one.
+- `rk --version`.
+- CI: tests the built wheel end to end, runs on PRs and pushes to main, adds a "Run workflow" button.
+- New release workflow publishes to PyPI on `v*` tags (trusted publishing).
 - Added `rk` command (`pip install -e .`): `rk generate | incident | alerts | fireline | slo | report`.
 - Added `pyproject.toml`.
 - Removed root compatibility shims (`common.py`, `generate.py`, `incident.py`); use `python3 -m reliability_kit.<module>` or `rk`.
@@ -9,7 +18,6 @@
 - README: real clone URL, badges, sample output.
 - Python 3.9+ required (3.8 never worked); CI tests 3.9 and latest.
 - `generate --out` refuses to delete a folder holding anything it didn't write.
-- `generate` skips declared incidents (`incidents/INC-*`).
 - `incident`: no overwrite when the same service is declared twice in one minute; banner names the IC from `--ic`.
 - `fireline --week N` shows that week's dates; invalid weeks rejected.
 - `alert_audit`: clear errors for non-numeric values and `--write` without a `decision` column.

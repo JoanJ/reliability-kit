@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Render every Reliability Kit template with the values in kit.yaml.
 
-Stdlib only. Usage:
-    python3 -m reliability_kit.generate                  # render into ./output
-    python3 -m reliability_kit.generate --check          # render + fail on unreplaced {{placeholders}}
-    python3 -m reliability_kit.generate --config my.yaml --out /tmp/kit
+Stdlib only. Usage (from your kit directory, see `rk init`):
+    rk generate                          # render into ./output
+    rk generate --check                  # render + fail on unreplaced {{placeholders}}
+    rk generate --config my.yaml --out /tmp/kit
 
 The YAML reader is intentionally a minimal subset parser (flat keys, one
 level of nesting, string lists) so there is nothing to install. If your
@@ -17,6 +17,7 @@ import sys
 from pathlib import Path
 
 TEMPLATE_DIRS = ("program", "slos", "alerting", "incidents", "fireline", "agents", "metrics")
+TEMPLATE_SUFFIXES = {".md", ".csv", ".txt", ".yaml", ".yml"}
 PLACEHOLDER = re.compile(r"\{\{\s*([\w.]+)\s*\}\}")
 
 
@@ -94,6 +95,16 @@ def render(text: str, cfg: dict, missing: set) -> str:
     return PLACEHOLDER.sub(sub, text)
 
 
+def template_files(templates: Path) -> list:
+    """Relative paths of every packaged template file."""
+    return [
+        f.relative_to(templates)
+        for d in TEMPLATE_DIRS
+        for f in sorted((templates / d).rglob("*"))
+        if f.is_file() and f.suffix in TEMPLATE_SUFFIXES
+    ]
+
+
 def unsafe_out_dir(out: Path, root: Path):
     """Why `out` must not be deleted, or None if it only holds rendered output."""
     out = out.resolve()
@@ -115,12 +126,14 @@ def main() -> int:
     ap.add_argument("--check", action="store_true", help="fail if any {{placeholder}} is left")
     args = ap.parse_args()
 
-    root = Path(__file__).resolve().parents[1]
+    from reliability_kit.common import TEMPLATES, kit_dir, kit_file  # common imports this module
+
+    root = kit_dir()
     cfg_path = Path(args.config)
+    if not cfg_path.is_absolute():
+        cfg_path = root / cfg_path
     if not cfg_path.is_file():
-        cfg_path = root / args.config
-    if not cfg_path.is_file():
-        print(f"config not found: {args.config}", file=sys.stderr)
+        print(f"config not found: {cfg_path} — run `rk init` to create one", file=sys.stderr)
         return 2
 
     cfg = parse_simple_yaml(cfg_path.read_text(encoding="utf-8"))
@@ -135,24 +148,14 @@ def main() -> int:
 
     missing: set = set()
     rendered = 0
-    for d in TEMPLATE_DIRS:
-        src = root / d
-        if not src.is_dir():
-            continue
-        for f in sorted(src.rglob("*")):
-            if f.is_dir():
-                continue
-            rel = f.relative_to(root)
-            if any(part.startswith("INC-") for part in rel.parts):
-                continue  # declared incidents (incident.py), not templates
-            if f.suffix not in {".md", ".csv", ".txt", ".yaml", ".yml"}:
-                continue  # scripts and binaries are not templates
-            dst = out_root / rel
-            dst.parent.mkdir(parents=True, exist_ok=True)
-            text = f.read_text(encoding="utf-8")
-            text = render(text, cfg, missing)
-            dst.write_text(text, encoding="utf-8")
-            rendered += 1
+    for rel in template_files(TEMPLATES):
+        f = kit_file(rel.as_posix())  # your edited copy wins over the packaged one
+        dst = out_root / rel
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        text = f.read_text(encoding="utf-8")
+        text = render(text, cfg, missing)
+        dst.write_text(text, encoding="utf-8")
+        rendered += 1
 
     print(f"rendered {rendered} files -> {out_root}/")
 

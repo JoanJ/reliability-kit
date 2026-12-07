@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Build this week's Fireline: rotation, channel banner and Monday agenda.
 
-    python3 -m reliability_kit.fireline                 # this ISO week
-    python3 -m reliability_kit.fireline --week 47       # a specific week
-    python3 -m reliability_kit.fireline --init          # create roster.csv from kit.yaml
+    rk fireline                 # this ISO week
+    rk fireline --week 47       # a specific week
+    rk fireline --init          # create fireline/roster.csv from kit.yaml
 """
 from __future__ import annotations
 
@@ -12,9 +12,11 @@ import datetime
 import pathlib
 import sys
 
-from reliability_kit.common import ROOT, config, read_csv, write_csv
+from reliability_kit.common import config, kit_dir, read_csv, write_csv
 
-ROSTER = ROOT / "fireline" / "roster.csv"
+
+def roster_path() -> pathlib.Path:
+    return kit_dir() / "fireline" / "roster.csv"
 
 
 def init_roster() -> None:
@@ -22,8 +24,8 @@ def init_roster() -> None:
     teams = cfg.get("teams") or ["SRE", "QA", "Data"]
     if isinstance(teams, str):
         teams = [teams]
-    write_csv(ROSTER, [{"team": t, "person": ""} for t in teams], ["team", "person"])
-    print(f"created {ROSTER} — fill in one (or more) names per team")
+    write_csv(roster_path(), [{"team": t, "person": ""} for t in teams], ["team", "person"])
+    print(f"created {roster_path()} — fill in one (or more) names per team")
 
 
 def main() -> int:
@@ -31,13 +33,13 @@ def main() -> int:
     ap.add_argument("--week", type=int, default=None, help="ISO week (default: current)")
     ap.add_argument("--init", action="store_true", help="create roster.csv from kit.yaml")
     args = ap.parse_args()
-    if args.init or not ROSTER.is_file():
+    if args.init or not roster_path().is_file():
         init_roster()
         return 0
 
-    roster = [r for r in read_csv(ROSTER) if (r.get("person") or "").strip()]
+    roster = [r for r in read_csv(roster_path()) if (r.get("person") or "").strip()]
     if not roster:
-        print(f"roster empty — edit {ROSTER}", file=sys.stderr)
+        print(f"roster empty — edit {roster_path()}", file=sys.stderr)
         return 1
 
     today = datetime.date.today()
