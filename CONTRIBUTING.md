@@ -32,6 +32,41 @@ Templates live in `reliability_kit/templates/` (the starter `kit.yaml` too).
 5. Anonymize ruthlessly: no real company names, incidents, or people
 6. Changed a template? Regenerate `examples/example/output` (see README → Development)
 
+## Development
+
+```sh
+git clone https://github.com/JoanJ/reliability-kit.git && cd reliability-kit
+pip install -e .
+python3 -m unittest discover -s tests -v
+```
+
+Without installing, `python3 -m reliability_kit.<module>` runs the same
+commands as `rk <command>`.
+
+CI (`.github/workflows/ci.yml`) runs the tests on the latest Python, checks
+the committed example output, then builds the package and runs `rk init` →
+`rk generate` from the installed wheel. Re-run it from the Actions tab
+("Run workflow").
+
+If you change templates or the example config, regenerate the example output:
+
+```sh
+python3 -m reliability_kit.generate --config examples/example/kit.yaml --out examples/example/output --check
+```
+
+### Demo GIF
+
+`docs/demo.tape` records the README demo with [vhs](https://github.com/charmbracelet/vhs):
+`brew install vhs && vhs docs/demo.tape` writes `docs/demo.gif`.
+
+## Releasing to PyPI
+
+1. Bump `version` in `pyproject.toml` and add the CHANGELOG entry, through a PR.
+2. After merging, tag `main` with that version: `git tag vX.Y.Z && git push origin vX.Y.Z`.
+3. `.github/workflows/release.yml` tests, builds and publishes to PyPI with
+   trusted publishing (no API token in the repo). PyPI never accepts the same
+   version twice.
+
 ## Pull request template
 
 ```markdown
