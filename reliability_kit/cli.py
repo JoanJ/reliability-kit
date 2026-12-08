@@ -18,6 +18,7 @@ COMMANDS = {
     "export": ("export", "Write alert decisions as Prometheus/Datadog/Kibana manifests"),
     "fireline": ("fireline", "This week's Fireline rotation + Monday agenda"),
     "slo": ("slo_calc", "SLI, error budget, burn rate and policy verdict"),
+    "doctor": ("doctor", "Validate kit setup: check example data, roster names, row markers"),
     "report": ("report", "Monthly reliability report from the kit's CSVs"),
 }
 
