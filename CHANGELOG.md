@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- `rk doctor`: new command that validates kit setup (example data, roster names, row markers); exit 0 if 4 of 4 ready, exit 1 if not. Adds `TestDoctor` to the test suite.
+
 ## [0.4.0] - 2026-12-08
 
 - New `rk export`: writes the decisions in `alert-audit.csv` as manifests for

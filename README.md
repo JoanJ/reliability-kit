@@ -121,6 +121,7 @@ or symlink `skills/<name>/` into your agent's skills directory (for example
 | --- | --- |
 | `rk-incident` | Declare an incident: gathers severity, service and IC from a human first, then runs `rk incident` |
 | `rk-report` | Monthly reliability report, overdue actions first |
+| `rk doctor`   | Validate kit setup: check example data, roster names, row markers |
 | `rk-fireline` | This week's Fireline banner + Monday agenda |
 
 `rk incident` stays on-demand — nobody declares a sev-1 on a timer. The
