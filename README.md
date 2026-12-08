@@ -92,6 +92,28 @@ your stack. Commit `output/exports/` and let ArgoCD sync it.
 Every command works on the current directory (or `$RK_KIT_DIR`). Edit any
 template in your kit and it overrides the packaged one.
 
+## Agent skills
+
+`skills/` ships the kit's on-demand commands as
+[Agent Skills](https://agentskills.io) — plain `SKILL.md` files in the open
+format that Claude Code, Cursor, Gemini CLI, Codex and OpenCode load. Copy
+or symlink `skills/<name>/` into your agent's skills directory (for example
+`.claude/skills/`, `.cursor/skills/`, `.gemini/skills/`,
+`~/.config/opencode/skills/`):
+
+| Skill | What it does |
+| --- | --- |
+| `rk-incident` | Declare an incident: gathers severity, service and IC from a human first, then runs `rk incident` |
+| `rk-report` | Monthly reliability report, overdue actions first |
+| `rk-fireline` | This week's Fireline banner + Monday agenda |
+
+`rk incident` stays on-demand — nobody declares a sev-1 on a timer. The
+periodic commands belong on a schedule: copy
+[`examples/scheduled-reliability.yml`](examples/scheduled-reliability.yml)
+into `.github/workflows/` of your kit repo for a monthly report and a
+Monday fireline banner — schedules reviewed and versioned like any other
+GitOps change.
+
 ## How adaptation works
 
 Everything renders from one file, [`kit.yaml`](https://github.com/JoanJ/reliability-kit/blob/main/reliability_kit/templates/kit.yaml):
