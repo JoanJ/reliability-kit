@@ -1,0 +1,52 @@
+# Scheduled reliability jobs for your KIT repository.
+# Copy to .github/workflows/reliability.yml in the repo that holds your
+# kit.yaml and filled-in CSVs. Schedules live in Git: reviewed, versioned,
+# rollbackable — the GitOps way to run periodic SRE work.
+#
+# GitHub cron is UTC. The times below are 09:00 Europe/Madrid in winter
+# (08:00 UTC); adjust for your timezone.
+name: Reliability schedule
+
+on:
+  schedule:
+    - cron: "0 8 1 * *"   # monthly reliability report: 1st of the month
+    - cron: "0 8 * * 1"   # fireline banner + Monday agenda: every Monday
+  workflow_dispatch:       # "Run workflow" button runs both jobs now
+
+permissions:
+  contents: read
+
+concurrency:
+  group: reliability-schedule
+  cancel-in-progress: false
+
+jobs:
+  report:
+    if: github.event_name == 'workflow_dispatch' || github.event.schedule == '0 8 1 * *'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.x"
+      - run: pip install reliability-kit
+      - name: Monthly reliability report
+        run: |
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          rk report | tee -a "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+
+  fireline:
+    if: github.event_name == 'workflow_dispatch' || github.event.schedule == '0 8 * * 1'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.x"
+      - run: pip install reliability-kit
+      - name: Fireline banner and Monday agenda
+        run: |
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          rk fireline | tee -a "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"

@@ -10,6 +10,12 @@
 - `alert-audit.csv` template: new `query` column (the alert's expression, in
   the dialect you export to) and a fix for the mis-quoted `service` value in
   the example row that shifted every field after it.
+- Agent skills: `skills/rk-incident`, `skills/rk-report` and
+  `skills/rk-fireline` in the open Agent Skills format (`SKILL.md`) for
+  Claude Code, Cursor, Gemini CLI, Codex and OpenCode.
+- `examples/scheduled-reliability.yml`: a GitHub Actions schedule for your
+  kit repo — monthly `rk report` and a Monday `rk fireline` banner, with the
+  output in the job summary.
 
 ## [0.3.1] - unreleased
 
