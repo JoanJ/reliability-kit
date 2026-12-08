@@ -15,6 +15,7 @@ COMMANDS = {
     "generate": ("generate", "Render every template with your kit.yaml"),
     "incident": ("incident", "Declare an incident: postmortem, Slack banner, channel"),
     "alerts": ("alert_audit", "Score every alert: keep / downgrade / kill"),
+    "export": ("export", "Write alert decisions as Prometheus/Datadog/Kibana manifests"),
     "fireline": ("fireline", "This week's Fireline rotation + Monday agenda"),
     "slo": ("slo_calc", "SLI, error budget, burn rate and policy verdict"),
     "report": ("report", "Monthly reliability report from the kit's CSVs"),

@@ -78,9 +78,16 @@ A rendered example for a 40-engineer company (`Acme Corp`) — this is what
 | `rk generate --check` | Render every template with your `kit.yaml` into `output/` |
 | `rk incident --severity sev-2 --service checkout --summary "5xx spike"` | **Declare an incident**: pre-filled postmortem, Slack channel and banner, bridge link |
 | `rk alerts` | Score every alert: keep / downgrade / kill + pages-per-week summary (`--write` saves decisions) |
+| `rk export` | Write the decisions in `alert-audit.csv` as PrometheusRule / Datadog monitor / Kibana rule manifests |
 | `rk fireline` | This week's Fireline rotation → `#fireline` banner + Monday agenda |
 | `rk slo --slo 99.9 --total 1000000 --failed 42` | SLI, budget used/remaining, burn rate, and the policy verdict |
 | `rk report` | Monthly reliability report from the kit's CSVs, with overdue actions |
+
+`rk export` turns those decisions into manifests your system ingests —
+PrometheusRule, Datadog monitors and Kibana rules ship in the kit. Fork one
+by copying it into `exports/<format>/` in your kit, or drop in your own
+`<format>/` directory with any YAML/JSON shape: the kit never needs to know
+your stack. Commit `output/exports/` and let ArgoCD sync it.
 
 Every command works on the current directory (or `$RK_KIT_DIR`). Edit any
 template in your kit and it overrides the packaged one.

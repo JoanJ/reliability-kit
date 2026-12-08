@@ -1,0 +1,28 @@
+# Alert decisions as a PrometheusRule (Prometheus Operator).
+# Commit output/exports/prometheus/ and let ArgoCD sync it.
+# Validate: promtool test rules <file>, or kubectl apply --dry-run=server.
+# Fork: copy this into exports/prometheus/ in your kit and edit it.
+# The query column must hold PromQL. Rows decided 'kill' are not exported.
+# If a query contains ': ' or ' #', quote it for YAML.
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: alert-decisions
+  labels:
+    app.kubernetes.io/managed-by: rk-export
+spec:
+  groups:
+    - name: alert-decisions
+      rules:
+{{#each alert-audit}}
+        - alert: {{name}}
+          expr: {{query}}
+          labels:
+            severity: "{{severity_if_silent}}"
+            service: "{{service}}"
+            owner: "{{owner}}"
+            decision: "{{decision}}"
+          annotations:
+            summary: "{{name}} ({{service}})"
+            description: "{{notes}}"
+{{/each}}

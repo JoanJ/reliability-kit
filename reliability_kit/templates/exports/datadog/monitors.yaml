@@ -1,0 +1,18 @@
+# Alert decisions as Datadog monitor definitions.
+# POST each item to https://api.datadoghq.com/api/v1/monitor, or map the
+# fields onto datadog_monitor in Terraform. Validate: API dry run.
+# Fork: copy this into exports/datadog/ in your kit and edit it.
+# The query column must hold a Datadog query. Rows decided 'kill' are skipped.
+# If a query contains ': ' or ' #', quote it for YAML.
+{{#each alert-audit}}
+- name: "[{{company}}] {{name}} ({{service}})"
+  type: query alert
+  query: {{query}}
+  message: |
+    decision: {{decision}} — {{notes}}
+    owner: {{owner}}
+  tags:
+    - "service:{{service}}"
+    - "owner:{{owner}}"
+    - "decision:{{decision}}"
+{{/each}}
