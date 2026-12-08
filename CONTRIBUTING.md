@@ -67,9 +67,9 @@ command output.
 
 1. Bump `version` in `pyproject.toml` and add the CHANGELOG entry, through a PR.
 2. After merging, tag `main` with that version: `git tag vX.Y.Z && git push origin vX.Y.Z`.
-3. `.github/workflows/release.yml` tests, builds and publishes to PyPI with
-   trusted publishing (no API token in the repo). PyPI never accepts the same
-   version twice.
+3. `.github/workflows/release.yml` tests, builds, publishes to PyPI with
+   trusted publishing (no API token in the repo) and creates the GitHub
+   release for the tag. PyPI never accepts the same version twice.
 
 ## Pull request template
 
