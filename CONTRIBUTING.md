@@ -23,6 +23,8 @@ Thanks — PRs are how this kit stays true instead of theoretical.
 ## Rules for changes
 
 Templates live in `reliability_kit/templates/` (the starter `kit.yaml` too).
+Agent skills live in `skills/` as `SKILL.md` files in the
+[Agent Skills](https://agentskills.io) format — not in `templates/`.
 
 1. `python3 -m unittest discover -s tests` must pass
 2. Don't invent `{{placeholder-name}}` tokens that aren't in `kit.yaml`

@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-08
+
 - New `rk export`: writes the decisions in `alert-audit.csv` as manifests for
   other systems — PrometheusRule, Datadog monitors and Kibana rules ship in
   the kit. Templates live under `templates/exports/<format>/`: fork one in
@@ -17,7 +19,7 @@
   kit repo — monthly `rk report` and a Monday `rk fireline` banner, with the
   output in the job summary.
 
-## [0.3.1] - unreleased
+## [0.3.1] - 2026-12-07
 
 First release on PyPI. 0.3.0 was tagged but never published (CI on that commit was failing).
 

@@ -49,6 +49,7 @@ rk init my-kit && cd my-kit    # kit.yaml + every template, yours to edit
 $EDITOR kit.yaml               # 15 questions about your team
 rk generate --check
 ls output/                     # every template, filled with YOUR values
+rk export                       # alert decisions → PrometheusRule / Datadog / Kibana manifests
 ```
 
 Requires Python 3.9+. Commit `my-kit/` to your own repo: it holds your
