@@ -77,8 +77,12 @@ The critical path is: **Slack form → API Gateway → SQS → Lambda**. If any 
 
 ## 5. Running the Kit Locally (No Cloud Required)
 
+The kit can be run in two ways:
+
+### A. From the repo root (development workflow)
+`pip install -e .` blocked by PEP 668; use the `PYTHONPATH` approach:
+
 ```bash
-# From the repo root (PYTHONPATH must be set)
 export PYTHONPATH=/Users/jjd/reliability-kit
 python3 -m reliability_kit.rk incident
 # → reads kit.yaml, writes postmortem markdown + Slack banner to ./postmortem/
@@ -89,6 +93,22 @@ python3 -m reliability_kit.rk doctor
 # → exits 0 if 4 of 4 ready, exits 1 if not
 
 python3 -m reliability_kit.rk report
+# → generates the monthly reliability report from alert-audit.csv + action-tracker.csv
+```
+
+### B. After `pip install reliability-kit` (non-editable, from PyPI or sdist)
+The `pyproject.toml` defines a console script, so `rk` is available globally:
+
+```bash
+rk incident
+# → reads kit.yaml, writes postmortem markdown + Slack banner to ./postmortem/
+# → no AWS credentials needed for rendering
+
+rk doctor
+# → validates kit.yaml example-ness, roster names, row markers
+# → exits 0 if 4 of 4 ready, exits 1 if not
+
+rk report
 # → generates the monthly reliability report from alert-audit.csv + action-tracker.csv
 ```
 
