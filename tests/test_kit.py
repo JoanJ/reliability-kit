@@ -12,7 +12,7 @@ from contextlib import redirect_stderr, redirect_stdout
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from reliability_kit.generate import parse_simple_yaml, render  # noqa: E402
+from reliability_kit.generate import parse_simple_yaml, render, render_each  # noqa: E402
 
 
 def load_module(name, path):
@@ -144,6 +144,76 @@ class TestAlertAuditWrite(unittest.TestCase):
             with csv_path.open(encoding="utf-8") as f:
                 rows = list(csv.DictReader(f))
             self.assertEqual(rows[0]["decision"], "kill")
+
+
+class TestExport(unittest.TestCase):
+    def test_export_all_formats(self):
+        p = run("-m", "reliability_kit.export", "--check")
+        self.assertIn("check OK", p.stdout)
+        out = KIT / "output" / "exports"
+        pr = (out / "prometheus" / "prometheusrule.yaml").read_text(encoding="utf-8")
+        self.assertIn("http-5xx-rate", pr)
+        self.assertIn('expr: sum(rate(http_requests_total{status=~"5.."}[5m]))', pr)
+        self.assertNotIn("{{", pr)
+        dd = (out / "datadog" / "monitors.yaml").read_text(encoding="utf-8")
+        self.assertIn("[Acme Corp]", dd)          # kit.yaml keys resolve outside the row block
+        self.assertTrue((out / "kibana" / "rules.yaml").is_file())
+
+    def test_export_skips_kill_rows(self):
+        with tempfile.TemporaryDirectory() as td:
+            kit = pathlib.Path(td)
+            (kit / "kit.yaml").write_text("company: Mine\nservices:\n  - checkout\n", encoding="utf-8")
+            (kit / "alerting").mkdir()
+            with (KIT / "alerting" / "alert-audit.csv").open(newline="", encoding="utf-8") as f:
+                rows = list(csv.DictReader(f))
+            fields = list(rows[0].keys())
+            rows.append({**{k: "" for k in fields}, "alert_id": "ALRT-999", "name": "kill-me",
+                         "query": "q9", "decision": "kill", "service": "svc", "owner": "o",
+                         "notes": "n", "severity_if_silent": "low"})
+            with (kit / "alerting" / "alert-audit.csv").open("w", newline="", encoding="utf-8") as f:
+                w = csv.DictWriter(f, fieldnames=fields, extrasaction="ignore")
+                w.writeheader()
+                w.writerows(rows)
+
+            p = run("-m", "reliability_kit.export", cwd=kit)
+            self.assertIn("'kill' rows skipped", p.stdout)
+            out = kit / "output" / "exports" / "prometheus" / "prometheusrule.yaml"
+            self.assertNotIn("kill-me", out.read_text(encoding="utf-8"))
+            self.assertIn("disk-85pct", out.read_text(encoding="utf-8"))
+            run("-m", "reliability_kit.export", "--all", cwd=kit)
+            self.assertIn("kill-me", out.read_text(encoding="utf-8"))
+
+    def test_export_unknown_format(self):
+        p = run("-m", "reliability_kit.export", "--format", "nope", check=False)
+        self.assertEqual(p.returncode, 2)
+        self.assertIn("available: datadog, kibana, prometheus", p.stderr)
+
+    def test_export_empty_audit(self):
+        with tempfile.TemporaryDirectory() as td:
+            kit = pathlib.Path(td)
+            (kit / "kit.yaml").write_text("company: Mine\n", encoding="utf-8")
+            (kit / "alerting").mkdir()
+            (kit / "alerting" / "alert-audit.csv").write_text("alert_id,name\n", encoding="utf-8")
+            p = run("-m", "reliability_kit.export", cwd=kit)
+            self.assertIn("nothing to export", p.stdout)
+            self.assertFalse((kit / "output" / "exports").exists())
+
+    def test_export_needs_a_kit(self):
+        with tempfile.TemporaryDirectory() as td:
+            p = run("-m", "reliability_kit.export", cwd=td, check=False)
+            self.assertEqual(p.returncode, 2)
+            self.assertIn("rk init", p.stderr)
+
+    def test_init_copies_export_templates(self):
+        with tempfile.TemporaryDirectory() as td:
+            run("-m", "reliability_kit.init", td)
+            self.assertTrue((pathlib.Path(td) / "exports" / "prometheus" / "prometheusrule.yaml").is_file())
+
+    def test_render_each_missing_dataset(self):
+        missing = set()
+        out = render_each("{{#each nope}}x{{/each}}", {}, {}, missing)
+        self.assertEqual(out, "{{#each nope}}x{{/each}}")
+        self.assertEqual(missing, {"nope"})
 
 
 class TestRegressions(unittest.TestCase):

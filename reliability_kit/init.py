@@ -15,6 +15,7 @@ import shutil
 import sys
 
 from reliability_kit.common import TEMPLATES
+from reliability_kit.export import export_relpaths
 from reliability_kit.generate import template_files
 
 
@@ -25,7 +26,7 @@ def main() -> int:
     args = ap.parse_args()
 
     dest = pathlib.Path(args.dir)
-    files = [pathlib.Path("kit.yaml"), *template_files(TEMPLATES)]
+    files = [pathlib.Path("kit.yaml"), *template_files(TEMPLATES), *export_relpaths()]
     created = skipped = 0
     for rel in files:
         target = dest / rel

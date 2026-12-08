@@ -95,6 +95,27 @@ def render(text: str, cfg: dict, missing: set) -> str:
     return PLACEHOLDER.sub(sub, text)
 
 
+EACH = re.compile(r"\{\{#each\s+([\w.-]+)\s*\}\}(.*?)\{\{/each\}\}", re.S)
+
+
+def render_each(text: str, cfg: dict, datasets: dict, missing: set) -> str:
+    """Expand {{#each <dataset>}} ... {{/each}} once per row of datasets[<dataset>].
+
+    Inside the block a row's columns resolve first, then kit.yaml keys.
+    One nesting level — enough for manifest lists. Rows are joined with a
+    single newline, so put the opening marker on its own line.
+    """
+    def sub(m):
+        key, body = m.group(1), m.group(2)
+        rows = datasets.get(key)
+        if rows is None:
+            missing.add(key)
+            return m.group(0)
+        return "\n".join(render(body, {**cfg, **row}, missing).strip("\n") for row in rows)
+
+    return EACH.sub(sub, text)
+
+
 def template_files(templates: Path) -> list:
     """Relative paths of every packaged template file."""
     return [
@@ -113,7 +134,7 @@ def unsafe_out_dir(out: Path, root: Path):
     if out == root or out in root.parents or out == Path.home():
         return "it is the kit, one of its parents, or your home directory"
     extra = [p.name for p in out.iterdir()
-             if p.name not in TEMPLATE_DIRS and p.name != ".DS_Store"]
+             if p.name not in TEMPLATE_DIRS and p.name not in ("exports", ".DS_Store")]
     if extra:
         return f"it contains files the generator did not write ({', '.join(sorted(extra)[:5])})"
     return None

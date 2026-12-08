@@ -1,0 +1,27 @@
+# Alert decisions as Kibana alerting rules (Kibana 8+).
+# POST each item to /api/alerting/rule, or map it onto your IaC.
+# Validate: dry run against a dev Kibana before prod.
+# Fork: copy this into exports/kibana/ in your kit and edit it.
+# The query column must hold the dialect your rule type expects.
+# Rows decided 'kill' are not exported.
+{{#each alert-audit}}
+- id: "{{alert_id}}"
+  name: "[{{company}}] {{name}} ({{service}})"
+  rule_type_id: es.query
+  consumer: alerts
+  schedule:
+    interval: 5m
+  params:
+    searchType: search
+    index:
+      - alerts-*
+    timeField: "@timestamp"
+    kqlQuery: {{query}}
+    threshold:
+      comparator: gt
+      value: 0
+  tags:
+    - "{{service}}"
+    - "{{owner}}"
+    - "{{decision}}"
+{{/each}}

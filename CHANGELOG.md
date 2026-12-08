@@ -2,6 +2,15 @@
 
 ## [Unreleased]
 
+- New `rk export`: writes the decisions in `alert-audit.csv` as manifests for
+  other systems — PrometheusRule, Datadog monitors and Kibana rules ship in
+  the kit. Templates live under `templates/exports/<format>/`: fork one in
+  your kit or add your own format directory, no code and no dependencies.
+  Flags: `--format`, `--all` (include rows decided `kill`), `--check`.
+- `alert-audit.csv` template: new `query` column (the alert's expression, in
+  the dialect you export to) and a fix for the mis-quoted `service` value in
+  the example row that shifted every field after it.
+
 ## [0.3.1] - unreleased
 
 First release on PyPI. 0.3.0 was tagged but never published (CI on that commit was failing).
