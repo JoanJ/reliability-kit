@@ -90,6 +90,21 @@ by copying it into `exports/<format>/` in your kit, or drop in your own
 `<format>/` directory with any YAML/JSON shape: the kit never needs to know
 your stack. Commit `output/exports/` and let ArgoCD sync it.
 
+`rk fireline` rotates the incident front door through the teams in `kit.yaml`.
+The first run creates `fireline/roster.csv` — one name per team, and the
+banner pages exactly those people:
+
+```csv
+team,person
+SRE,Maria
+QA,Yuki
+Platform,Diego
+Data,Aisha
+```
+
+Fill it in before the first Monday — with an empty roster the banner just
+says so instead of naming anyone.
+
 Every command works on the current directory (or `$RK_KIT_DIR`). Edit any
 template in your kit and it overrides the packaged one.
 
