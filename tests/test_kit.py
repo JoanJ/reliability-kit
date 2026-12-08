@@ -305,5 +305,38 @@ class TestKitDir(unittest.TestCase):
         self.assertTrue(p.stdout.startswith("rk "))
 
 
+class TestDoctor(unittest.TestCase):
+    def test_doctor_with_full_kit(self):
+        # Test rk doctor on a kit that has all fields filled in
+        with tempfile.TemporaryDirectory() as td:
+            kit = pathlib.Path(td)
+            kit.mkdir(parents=True, exist_ok=True)
+            (kit / "kit.yaml").write_text("company: Acme Inc\ncontact: John Doe\n", encoding="utf-8")
+            (kit / "fireline").mkdir(parents=True, exist_ok=True)
+            (kit / "fireline" / "roster.csv").write_text("person,name\nAlice,Alice\n", encoding="utf-8")
+            (kit / "alerting").mkdir(parents=True, exist_ok=True)
+            (kit / "alerting" / "alert-audit.csv").write_text("alert,severity,decision\nDB-down,high,keep\n", encoding="utf-8")
+            (kit / "incidents").mkdir(parents=True, exist_ok=True)
+            (kit / "incidents" / "action-tracker.csv").write_text("action,owner\nfix DB,Alice\n", encoding="utf-8")
+            p = run("-m", "reliability_kit.cli", "doctor", cwd=td, check=False)
+            self.assertEqual(p.returncode, 0, f"doctor exited {p.returncode}\n{p.stdout}\n{p.stderr}")
+
+    def test_doctor_with_example_data(self):
+        # Test rk doctor on a kit that still has example data
+        with tempfile.TemporaryDirectory() as td:
+            kit = pathlib.Path(td)
+            kit.mkdir(parents=True, exist_ok=True)
+            (kit / "kit.yaml").write_text("company: Template Company\ncontact: template@template.com\n", encoding="utf-8")
+            (kit / "fireline").mkdir(parents=True, exist_ok=True)
+            (kit / "fireline" / "roster.csv").write_text("person,name\nexample name,Example Name\n", encoding="utf-8")
+            (kit / "alerting").mkdir(parents=True, exist_ok=True)
+            (kit / "alerting" / "alert-audit.csv").write_text("alert,severity,decision\nexample alert,high,keep\n", encoding="utf-8")
+            (kit / "incidents").mkdir(parents=True, exist_ok=True)
+            (kit / "incidents" / "action-tracker.csv").write_text("action,owner\nexample action,Bob\n", encoding="utf-8")
+            p = run("-m", "reliability_kit.cli", "doctor", cwd=td, check=False)
+            # Should exit 1 because example data remains
+            self.assertEqual(p.returncode, 1, f"doctor exited {p.returncode} with example data\n{p.stdout}\n{p.stderr}")
+
+
 if __name__ == "__main__":
     unittest.main()
